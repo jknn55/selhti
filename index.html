@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARSF · فك التشفير</title>
+<title>ARSF · تشفير وفك تشفير</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +44,6 @@
     position:relative;
     overflow-x:hidden;
   }
-  /* faint corner ornaments echoing the seal motif */
   .ring{
     position:fixed;
     border-radius:50%;
@@ -115,14 +114,66 @@
     font-weight:700;
     font-size:2.1rem;
     color:var(--wine-900);
-    margin-bottom:1.9rem;
+    margin-bottom:1.4rem;
     letter-spacing:0.01em;
-    border-bottom:1px solid var(--gold-400);
-    padding-bottom:1.1rem;
     display:flex;
     align-items:center;
     gap:0.6rem;
   }
+
+  /* ===== Tabs ===== */
+  .tabs{
+    display:flex;
+    gap:0.5rem;
+    margin-bottom:1.8rem;
+    background:var(--cream-deep);
+    padding:0.35rem;
+    border-radius:0.9rem;
+    border:1px solid var(--gold-400);
+  }
+  .tab-btn{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:var(--wine-700);
+    font-family:'Tajawal', sans-serif;
+    font-weight:700;
+    font-size:0.92rem;
+    padding:0.7rem 0.8rem;
+    border-radius:0.65rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:0.4rem;
+    transition:0.2s ease;
+  }
+  .tab-btn.active{
+    background:linear-gradient(160deg, var(--wine-700), var(--wine-900));
+    color:var(--gold-300);
+    box-shadow:0 8px 16px -6px rgba(60,10,31,0.45);
+  }
+  .tab-btn:not(.active):hover{
+    background:rgba(185,143,58,0.15);
+  }
+
+  .panel{display:none;}
+  .panel.active{display:block; animation:fadeIn 0.25s ease;}
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel > h2.section-title{
+    font-family:'Aref Ruqaa', serif;
+    font-weight:700;
+    font-size:1.5rem;
+    color:var(--wine-900);
+    margin-bottom:1.1rem;
+    padding-bottom:0.9rem;
+    border-bottom:1px solid var(--gold-400);
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+
   .field{margin-bottom:1.35rem;}
   label{
     display:flex;
@@ -172,6 +223,7 @@
   }
   @keyframes pop{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);} }
   .status.error{background:var(--error-bg); color:var(--error-text); border-color:var(--error-line);}
+  .status.success{background:var(--success-bg); color:var(--success-text); border-color:var(--success-line);}
   .status .icon{font-size:1.1rem; line-height:1;}
   .hidden{display:none;}
 
@@ -208,6 +260,54 @@
     flex:0.5;
   }
   .btn-ghost:hover{background:var(--cream);}
+
+  /* small pill buttons for output row (encrypt panel) */
+  .output-box{
+    background:#fffdf7;
+    border:1.3px solid var(--gold-400);
+    border-radius:0.9rem;
+    margin-top:0.2rem;
+    overflow:hidden;
+  }
+  .output-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0.7rem 1.1rem 0.3rem;
+    flex-wrap:wrap;
+    gap:0.5rem;
+  }
+  .output-header span{font-size:0.76rem; color:var(--ink-soft); font-weight:700;}
+  .output-actions{display:flex; gap:0.5rem;}
+  .btn-pill{
+    padding:0.4rem 0.9rem;
+    font-size:0.75rem;
+    border-radius:1.2rem;
+    background:var(--cream-deep);
+    color:var(--wine-700);
+    border:1px solid var(--gold-400);
+    cursor:pointer;
+    font-family:'Tajawal', sans-serif;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:0.3rem;
+    transition:0.15s;
+  }
+  .btn-pill:hover{background:var(--gold-300);}
+  #outputText{
+    background:transparent;
+    border:none;
+    width:100%;
+    padding:0.5rem 1.1rem 1rem;
+    color:var(--ink);
+    font-size:0.9rem;
+    min-height:80px;
+    resize:vertical;
+    outline:none;
+    font-family:'Tajawal', sans-serif;
+    word-break:break-all;
+  }
 
   /* ===== Modal ===== */
   .overlay{
@@ -294,6 +394,16 @@
   }
   .close-x:hover{background:var(--gold-300);}
 
+  .footer{
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-top:1.6rem;
+    border-top:1px solid rgba(201,162,39,0.35);
+    padding-top:1.1rem;
+    opacity:0.85;
+  }
+
   @media (max-width:480px){
     .card{padding:2rem 1.4rem;}
     .row{flex-direction:column;}
@@ -301,6 +411,7 @@
     .actions{flex-direction:column;}
     .btn-ghost{flex:1;}
     .modal{padding:1.9rem 1.3rem 1.6rem;}
+    .tab-btn{font-size:0.85rem; padding:0.65rem 0.5rem;}
   }
 </style>
 </head>
@@ -313,33 +424,84 @@
     <div class="seal">🔒</div>
     <span class="brand">ARSF · AES-256-GCM</span>
   </div>
-  <h1>🔓 فك التشفير</h1>
+  <h1>🗝️ التشفير وفك التشفير</h1>
 
-  <div class="field">
-    <label>النص المشفر</label>
-    <textarea id="cipherText" placeholder="الصقي النص المشفر هنا (يبدأ بـ ARSF1$)..."></textarea>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabEncryptBtn" data-target="panelEncrypt">🔒 تشفير</button>
+    <button class="tab-btn" id="tabDecryptBtn" data-target="panelDecrypt">🔓 فك التشفير</button>
   </div>
 
-  <div class="row">
+  <!-- ===== قسم التشفير ===== -->
+  <div class="panel active" id="panelEncrypt">
+    <h2 class="section-title">🔒 تشفير نص</h2>
+
     <div class="field">
-      <label>كلمة المرور</label>
-      <input type="password" id="password" placeholder="أدخلي كلمة المرور">
+      <label>النص المراد تشفيره</label>
+      <textarea id="plainText" placeholder="أدخلي النص هنا..."></textarea>
     </div>
-    <div class="field small">
-      <label>الإصدار</label>
-      <input type="text" id="versionDisplay" value="ARSF1" disabled>
+
+    <div class="row">
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="encPassword" placeholder="أدخلي كلمة المرور">
+      </div>
+      <div class="field small">
+        <label>الإصدار</label>
+        <input type="text" id="encVersionDisplay" value="ARSF1" disabled>
+      </div>
+    </div>
+
+    <div id="encStatusBox" class="status hidden"></div>
+
+    <div class="actions">
+      <button class="btn btn-main" id="encryptBtn">تشفير</button>
+      <button class="btn btn-ghost" id="encClearBtn">مسح</button>
+    </div>
+
+    <div class="output-box" style="margin-top:1.3rem;">
+      <div class="output-header">
+        <span>📦 الناتج المشفر</span>
+        <div class="output-actions">
+          <button class="btn-pill" id="copyOutBtn">📋 نسخ</button>
+          <button class="btn-pill" id="saveOutBtn">💾 حفظ</button>
+        </div>
+      </div>
+      <textarea id="outputText" placeholder="الناتج المشفر سيظهر هنا..." readonly></textarea>
     </div>
   </div>
 
-  <div id="statusBox" class="status hidden"></div>
+  <!-- ===== قسم فك التشفير ===== -->
+  <div class="panel" id="panelDecrypt">
+    <h2 class="section-title">🔓 فك التشفير</h2>
 
-  <div class="actions">
-    <button class="btn btn-main" id="decryptBtn">فك التشفير</button>
-    <button class="btn btn-ghost" id="clearBtn">مسح</button>
+    <div class="field">
+      <label>النص المشفر</label>
+      <textarea id="cipherText" placeholder="الصقي النص المشفر هنا (يبدأ بـ ARSF1$)..."></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="decPassword" placeholder="أدخلي كلمة المرور">
+      </div>
+      <div class="field small">
+        <label>الإصدار</label>
+        <input type="text" id="decVersionDisplay" value="ARSF1" disabled>
+      </div>
+    </div>
+
+    <div id="decStatusBox" class="status hidden"></div>
+
+    <div class="actions">
+      <button class="btn btn-main" id="decryptBtn">فك التشفير</button>
+      <button class="btn btn-ghost" id="decClearBtn">مسح</button>
+    </div>
   </div>
+
+  <div class="footer">ARSF1 · تشفير محلي بالكامل · لا تُرسل البيانات إلى أي خادم</div>
 </div>
 
-<!-- Result modal -->
+<!-- Result modal (لفك التشفير) -->
 <div class="overlay" id="overlay">
   <div class="modal">
     <button class="close-x" id="closeModal">✕</button>
@@ -355,11 +517,153 @@
 
 <script>
 (function(){
+  /* ===================== إعدادات مشتركة (كما هي دون أي تغيير) ===================== */
+  const ARSF_MAGIC = 'ARSF1';
+  const ARSF_VERSION = '1';
+  const ITERATIONS = 310000;
+  const SALT_BYTES = 32;
+  const IV_BYTES = 12;
+
+  function bufferToBase64(buf){
+    const bytes = new Uint8Array(buf);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  }
+  function base64ToBuffer(str){
+    const binary = atob(str);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  /* ===================== التبويبات ===================== */
+  const tabEncryptBtn = document.getElementById('tabEncryptBtn');
+  const tabDecryptBtn = document.getElementById('tabDecryptBtn');
+  const panelEncrypt = document.getElementById('panelEncrypt');
+  const panelDecrypt = document.getElementById('panelDecrypt');
+
+  function activateTab(target){
+    const tabs = [tabEncryptBtn, tabDecryptBtn];
+    const panels = [panelEncrypt, panelDecrypt];
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.target === target));
+    panels.forEach(p => p.classList.toggle('active', p.id === target));
+  }
+  tabEncryptBtn.addEventListener('click', () => activateTab('panelEncrypt'));
+  tabDecryptBtn.addEventListener('click', () => activateTab('panelDecrypt'));
+
+  /* ===================== قسم التشفير (منطق مطابق تمامًا للأصل) ===================== */
+  const plainText = document.getElementById('plainText');
+  const encPasswordInput = document.getElementById('encPassword');
+  const outputText = document.getElementById('outputText');
+  const encryptBtn = document.getElementById('encryptBtn');
+  const encClearBtn = document.getElementById('encClearBtn');
+  const copyOutBtn = document.getElementById('copyOutBtn');
+  const saveOutBtn = document.getElementById('saveOutBtn');
+  const encStatusBox = document.getElementById('encStatusBox');
+
+  function showEncStatus(kind, message){
+    encStatusBox.className = 'status ' + kind;
+    const icon = kind === 'error' ? '⚠' : '✓';
+    encStatusBox.innerHTML = `<span class="icon">${icon}</span><span>${message}</span>`;
+  }
+  function hideEncStatus(){
+    encStatusBox.className = 'status hidden';
+    encStatusBox.innerHTML = '';
+  }
+
+  async function encryptText(plain, password){
+    const encoder = new TextEncoder();
+    const plainBuffer = encoder.encode(plain);
+
+    const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
+    const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']
+    );
+
+    const key = await crypto.subtle.deriveKey(
+      { name:'PBKDF2', salt:salt, iterations:ITERATIONS, hash:'SHA-256' },
+      keyMaterial, { name:'AES-GCM', length:256 }, false, ['encrypt']
+    );
+
+    const encrypted = await crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, key, plainBuffer);
+
+    const saltB64 = bufferToBase64(salt);
+    const ivB64 = bufferToBase64(iv);
+    const dataB64 = bufferToBase64(encrypted);
+
+    return `${ARSF_MAGIC}$${ARSF_VERSION}$${saltB64}$${ivB64}$${dataB64}`;
+  }
+
+  async function handleEncrypt(){
+    hideEncStatus();
+    const plain = plainText.value;
+    const pwd = encPasswordInput.value;
+    if (!plain){ showEncStatus('error', 'الرجاء إدخال نص للتشفير'); return; }
+    if (!pwd){ showEncStatus('error', 'الرجاء إدخال كلمة المرور'); return; }
+
+    encryptBtn.disabled = true;
+    encryptBtn.textContent = 'جارِ التشفير...';
+    try {
+      const result = await encryptText(plain, pwd);
+      outputText.value = result;
+      showEncStatus('success', 'تم التشفير بنجاح');
+    } catch (err) {
+      outputText.value = '';
+      showEncStatus('error', err.message || 'حدث خطأ غير متوقع أثناء التشفير');
+    } finally {
+      encryptBtn.disabled = false;
+      encryptBtn.textContent = 'تشفير';
+    }
+  }
+
+  function clearEncryptAll(){
+    plainText.value = '';
+    encPasswordInput.value = '';
+    outputText.value = '';
+    hideEncStatus();
+  }
+
+  function copyOutput(){
+    const text = outputText.value;
+    if (!text) return;
+    navigator.clipboard?.writeText(text).catch(()=>{
+      outputText.select();
+      document.execCommand('copy');
+    });
+    const original = copyOutBtn.textContent;
+    copyOutBtn.textContent = 'تم النسخ ✓';
+    setTimeout(()=>{ copyOutBtn.textContent = original; }, 1200);
+  }
+
+  function saveOutput(){
+    const text = outputText.value;
+    if (!text) return;
+    const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ARSF_encrypted_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  encryptBtn.addEventListener('click', handleEncrypt);
+  encClearBtn.addEventListener('click', clearEncryptAll);
+  copyOutBtn.addEventListener('click', copyOutput);
+  saveOutBtn.addEventListener('click', saveOutput);
+  encPasswordInput.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); handleEncrypt(); } });
+
+  /* ===================== قسم فك التشفير (منطق مطابق تمامًا للأصل) ===================== */
   const cipherText = document.getElementById('cipherText');
-  const passwordInput = document.getElementById('password');
+  const decPasswordInput = document.getElementById('decPassword');
   const decryptBtn = document.getElementById('decryptBtn');
-  const clearBtn = document.getElementById('clearBtn');
-  const statusBox = document.getElementById('statusBox');
+  const decClearBtn = document.getElementById('decClearBtn');
+  const decStatusBox = document.getElementById('decStatusBox');
 
   const overlay = document.getElementById('overlay');
   const modalResult = document.getElementById('modalResult');
@@ -367,18 +671,14 @@
   const copyBtn = document.getElementById('copyBtn');
   const saveBtn = document.getElementById('saveBtn');
 
-  const ARSF_MAGIC = 'ARSF1';
-  const ARSF_VERSION = '1';
-  const ITERATIONS = 310000;
-
-  function showStatus(kind, message){
-    statusBox.className = 'status ' + kind;
+  function showDecStatus(kind, message){
+    decStatusBox.className = 'status ' + kind;
     const icon = kind === 'error' ? '⚠' : '✓';
-    statusBox.innerHTML = `<span class="icon">${icon}</span><span>${message}</span>`;
+    decStatusBox.innerHTML = `<span class="icon">${icon}</span><span>${message}</span>`;
   }
-  function hideStatus(){
-    statusBox.className = 'status hidden';
-    statusBox.innerHTML = '';
+  function hideDecStatus(){
+    decStatusBox.className = 'status hidden';
+    decStatusBox.innerHTML = '';
   }
 
   function openModal(text){
@@ -391,13 +691,6 @@
   closeModal.addEventListener('click', closeModalFn);
   overlay.addEventListener('click', (e)=>{ if (e.target === overlay) closeModalFn(); });
   document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeModalFn(); });
-
-  function base64ToBuffer(str){
-    const binary = atob(str);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes.buffer;
-  }
 
   async function decryptText(encoded, password){
     const parts = encoded.split('$');
@@ -432,12 +725,12 @@
   }
 
   async function handleDecrypt(){
-    hideStatus();
+    hideDecStatus();
     const encoded = cipherText.value.trim();
-    const pwd = passwordInput.value;
+    const pwd = decPasswordInput.value;
 
-    if (!encoded){ showStatus('error', 'الرجاء لصق النص المشفر أولاً'); return; }
-    if (!pwd){ showStatus('error', 'الرجاء إدخال كلمة المرور'); return; }
+    if (!encoded){ showDecStatus('error', 'الرجاء لصق النص المشفر أولاً'); return; }
+    if (!pwd){ showDecStatus('error', 'الرجاء إدخال كلمة المرور'); return; }
 
     decryptBtn.disabled = true;
     decryptBtn.textContent = 'جارِ فك التشفير...';
@@ -445,17 +738,17 @@
       const result = await decryptText(encoded, pwd);
       openModal(result);
     } catch (err) {
-      showStatus('error', err.message || 'حدث خطأ غير متوقع');
+      showDecStatus('error', err.message || 'حدث خطأ غير متوقع');
     } finally {
       decryptBtn.disabled = false;
       decryptBtn.textContent = 'فك التشفير';
     }
   }
 
-  function clearAll(){
+  function clearDecryptAll(){
     cipherText.value = '';
-    passwordInput.value = '';
-    hideStatus();
+    decPasswordInput.value = '';
+    hideDecStatus();
   }
 
   function copyResult(){
@@ -489,10 +782,10 @@
   }
 
   decryptBtn.addEventListener('click', handleDecrypt);
-  clearBtn.addEventListener('click', clearAll);
+  decClearBtn.addEventListener('click', clearDecryptAll);
   copyBtn.addEventListener('click', copyResult);
   saveBtn.addEventListener('click', saveResult);
-  passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); handleDecrypt(); } });
+  decPasswordInput.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); handleDecrypt(); } });
 })();
 </script>
 </body>
